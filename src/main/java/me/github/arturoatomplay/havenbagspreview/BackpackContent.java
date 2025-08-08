@@ -38,7 +38,13 @@ public class BackpackContent {
         }
 
         public ItemStack getItemStack() {
-            ItemStack itemStack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.bySeparator(String.format("minecraft:%s", i.toLowerCase()), ':')), c);
+            var itemResourceLocation = ResourceLocation.bySeparator(String.format("minecraft:%s", i.toLowerCase()), ':');
+            var itemOptional = BuiltInRegistries.ITEM.get(itemResourceLocation);
+            if (itemOptional.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            var itemHolder = BuiltInRegistries.ITEM.wrapAsHolder(itemOptional.get().value());
+            ItemStack itemStack = new ItemStack(itemHolder, c);
 
             itemStack.setDamageValue(d);
 
@@ -50,7 +56,7 @@ public class BackpackContent {
             }
 
             if (m != 0) {
-                itemStack.applyComponentsAndValidate(DataComponentPatch.builder().set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(m)).build());
+                itemStack.applyComponentsAndValidate(DataComponentPatch.builder().set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(m))).build());
             }
 
             return itemStack;

@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +25,7 @@ public class ClientBackpackTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public int getHeight() {
+    public int getHeight(Font font) {
         return gridSizeY() * SLOT_SIZE_Y + 2 + 4;
     }
 
@@ -34,20 +35,20 @@ public class ClientBackpackTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderImage(Font font, int mouseX, int mouseY, GuiGraphics g) {
+    public void renderImage(Font font, int x, int y, int mouseX, int mouseY, GuiGraphics guiGraphics) {
         int i = this.gridSizeX();
         int j = this.gridSizeY();
         int k = 0;
 
         for (int l = 0; l < j; ++l) {
             for (int m = 0; m < i; ++m) {
-                int n = mouseX + m * SLOT_SIZE_X + 1;
-                int o = mouseY + l * SLOT_SIZE_Y + 1;
-                this.renderSlot(n, o, k++, font, g);
+                int n = x + m * SLOT_SIZE_X + 1;
+                int o = y + l * SLOT_SIZE_Y + 1;
+                this.renderSlot(n, o, k++, font, guiGraphics);
             }
         }
 
-        this.drawBorder(mouseX, mouseY, i, j, g);
+        this.drawBorder(x, y, i, j, guiGraphics);
     }
 
     private void renderSlot(int x, int y, int itemIndex, Font font, GuiGraphics g) {
@@ -81,7 +82,7 @@ public class ClientBackpackTooltip implements ClientTooltipComponent {
 
     private void blit(GuiGraphics g, int x, int y, ClientBackpackTooltip.Texture texture) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        g.blit(TEXTURE_LOCATION, x, y, 0, (float) texture.x, (float) texture.y, texture.w, texture.h, 128, 128);
+        g.blit(RenderType::guiTextured, TEXTURE_LOCATION, x, y, (float) texture.x, (float) texture.y, texture.w, texture.h, 128, 128);
     }
 
     private int gridSizeX() {

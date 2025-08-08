@@ -17,14 +17,17 @@ public class TooltipManager {
     public static Optional<TooltipComponent> getCustomTooltip(ItemStack stack) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 
-        if (!tag.contains("bag-uuid") || tag.getString("bag-uuid").equals("null")) return Optional.empty();
+        if (!tag.contains("bag-uuid") || tag.getString("bag-uuid").orElse("").equals("null")) return Optional.empty();
         if (!tag.contains("bag-preview-content")) return Optional.empty();
         if (!tag.contains("bag-size")) return Optional.empty();
 
-        int bagSlots = tag.getInt("bag-size");
+        int bagSlots = tag.getInt("bag-size").orElse(0);
+        if (bagSlots <= 0) return Optional.empty();
         NonNullList<ItemStack> bagInventory = NonNullList.withSize(bagSlots, ItemStack.EMPTY);
 
-        BackpackContent backpackContent = gson.fromJson(tag.getString("bag-preview-content"), BackpackContent.class);
+        String contentJson = tag.getString("bag-preview-content").orElse("");
+        if (contentJson.isEmpty()) return Optional.empty();
+        BackpackContent backpackContent = gson.fromJson(contentJson, BackpackContent.class);
 
         for (BackpackContent.ItemData item : backpackContent.items) {
             int slot = item.getSlot();
